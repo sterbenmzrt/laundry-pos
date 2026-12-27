@@ -3,17 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pesanan Baru — Mini Laundry POS</title>
+    <title>Kasir Baru — Mini Laundry POS</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/pos.js}" defer></script>
 </head>
-<body>
+<body class="has-bottom-nav">
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <main class="container">
     <div class="page-header">
         <div>
-            <h1 class="page-title">Buat Pesanan Baru</h1>
-            <p class="page-subtitle">Total biaya dan estimasi selesai dihitung otomatis oleh model OOP sesuai kategori layanan.</p>
+            <h1 class="page-title">Kasir Pesanan Baru</h1>
+            <p class="page-subtitle">Tap layanan, atur berat/jumlah, lalu tekan <strong>Simpan</strong> untuk langsung membuka nota.</p>
         </div>
         <div class="header-actions">
             <a class="btn" th:href="@{/orders}">Kembali ke Antrean</a>
@@ -22,52 +23,127 @@
 
     <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
-    <section class="card" style="max-width: 680px;">
-        <h2 class="card-title">Formulir Transaksi</h2>
-
-        <form th:action="@{/orders/new}" th:object="${orderForm}" method="post">
-            <div class="form-group">
-                <label class="form-label" for="customerName">Nama Pelanggan</label>
-                <input id="customerName" type="text" class="form-control" th:field="*{customerName}"
-                       placeholder="Contoh: Budi Santoso">
-                <div class="field-error" th:if="${#fields.hasErrors('customerName')}" th:errors="*{customerName}"></div>
+    <div class="pos-layout">
+        <!-- Kiri: Filter Kategori & Grid Tile Layanan -->
+        <section>
+            <div class="category-tabs" role="tablist" aria-label="Filter kategori layanan">
+                <button type="button" class="category-tab active" data-filter="ALL">Semua</button>
+                <button type="button" class="category-tab" data-filter="KILOAN">Kiloan</button>
+                <button type="button" class="category-tab" data-filter="SATUAN">Satuan</button>
             </div>
 
-            <div class="form-group">
-                <label class="form-label" for="serviceId">Pilih Layanan</label>
-                <select id="serviceId" class="form-control" th:field="*{serviceId}">
-                    <option value="">-- Pilih Layanan Laundry --</option>
-                    <option th:each="svc : ${services}"
-                            th:value="${svc.id}"
-                            th:text="${svc.name} + ' [' + ${svc.category} + '] - Rp' + ${#numbers.formatDecimal(svc.basePrice, 1, 'POINT', 0, 'COMMA')} + ' / ' + (${svc.category == 'KILOAN'} ? 'kg' : 'pcs') + ' (' + ${svc.estimatedHours} + ' jam)'">
-                    </option>
-                </select>
-                <div class="field-error" th:if="${#fields.hasErrors('serviceId')}" th:errors="*{serviceId}"></div>
-                <div class="form-help">
-                    Layanan KILOAN: minimal tagihan 1,0 kg. Layanan SATUAN: wajib bilangan bulat + biaya penanganan Rp2.000/item.
+            <div class="empty-state card" th:if="${#lists.isEmpty(services)}">
+                Belum ada layanan aktif. Hubungi Administrator untuk menambahkan layanan.
+            </div>
+
+            <div class="service-grid" th:if="${!#lists.isEmpty(services)}">
+                <button type="button"
+                        class="service-tile"
+                        th:each="svc : ${services}"
+                        th:attr="data-id=${svc.id},
+                                 data-name=${svc.name},
+                                 data-category=${svc.category},
+                                 data-price=${svc.basePrice},
+                                 data-hours=${svc.estimatedHours}">
+                    <span class="tile-check" aria-hidden="true">&#10003;</span>
+                    <div class="tile-name" th:text="${svc.name}">Nama Layanan</div>
+                    <div>
+                        <div class="tile-price"
+                             th:text="'Rp' + ${#numbers.formatDecimal(svc.basePrice, 1, 'POINT', 0, 'COMMA')} + ' / ' + (${svc.category == 'KILOAN'} ? 'kg' : 'pcs')">Rp7.000 / kg</div>
+                        <div class="tile-meta">
+                            <span class="badge"
+                                  th:classappend="${svc.category == 'KILOAN'} ? 'badge-kiloan' : 'badge-satuan'"
+                                  th:text="${svc.category}">KILOAN</span>
+                            <span th:text="${svc.estimatedHours} + ' jam'">48 jam</span>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Kanan: Tiket Pesanan & Live Calculator -->
+        <section class="ticket-card">
+            <h2 class="card-title">Ringkasan Transaksi</h2>
+
+            <form th:action="@{/orders/new}" th:object="${orderForm}" method="post" novalidate>
+                <input type="hidden" id="serviceId" th:field="*{serviceId}">
+                <input type="hidden" id="expressInput" th:field="*{express}">
+
+                <div class="field-error" th:if="${#fields.hasErrors('serviceId')}" th:errors="*{serviceId}" style="margin-bottom: 10px;"></div>
+
+                <div class="form-group">
+                    <label class="form-label" for="customerName">Nama Pelanggan</label>
+                    <input id="customerName" type="text" class="form-control" th:field="*{customerName}"
+                           placeholder="Contoh: Budi Santoso" autocomplete="off">
+                    <div class="field-error" th:if="${#fields.hasErrors('customerName')}" th:errors="*{customerName}"></div>
                 </div>
-            </div>
 
-            <div class="form-group">
-                <label class="form-label" for="quantity">Kuantitas (kg / pcs)</label>
-                <input id="quantity" type="number" step="0.1" min="0.1" class="form-control" th:field="*{quantity}"
-                       placeholder="Contoh: 2.5 atau 1">
-                <div class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
-            </div>
+                <div class="form-group">
+                    <label class="form-label" for="quantity">Kuantitas</label>
+                    <div class="qty-stepper">
+                        <button type="button" id="qtyMinus" class="stepper-btn" aria-label="Kurangi kuantitas">&minus;</button>
+                        <div class="qty-input-wrap">
+                            <input id="quantity" type="number" step="0.5" min="0.1" inputmode="decimal"
+                                   class="qty-input" th:field="*{quantity}" placeholder="1.0">
+                            <span id="qtyUnit" class="qty-unit">kg</span>
+                        </div>
+                        <button type="button" id="qtyPlus" class="stepper-btn" aria-label="Tambah kuantitas">+</button>
+                    </div>
+                    <div id="presetRow" class="preset-row" aria-label="Preset cepat kuantitas"></div>
+                    <div id="posNotice" class="pos-notice"></div>
+                    <div class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+                </div>
 
-            <div class="form-group">
-                <label class="form-check">
-                    <input type="checkbox" th:field="*{express}">
-                    <span>Gunakan Layanan Express (+50% biaya, estimasi waktu dipangkas setengah)</span>
-                </label>
-            </div>
+                <div class="form-group">
+                    <label class="form-label">Kecepatan Layanan</label>
+                    <div class="speed-toggle">
+                        <button type="button" class="speed-btn active" data-express="false">
+                            <span>Reguler</span>
+                            <small id="regularHoursLabel">48 jam</small>
+                        </button>
+                        <button type="button" class="speed-btn" data-express="true">
+                            <span>Express +50%</span>
+                            <small id="expressHoursLabel">24 jam</small>
+                        </button>
+                    </div>
+                </div>
 
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Simpan Pesanan</button>
-                <a class="btn" th:href="@{/orders}">Batal</a>
-            </div>
-        </form>
-    </section>
+                <div class="bill-summary" aria-live="polite">
+                    <div class="bill-row">
+                        <span>Layanan</span>
+                        <strong id="billServiceName">Pilih layanan</strong>
+                    </div>
+                    <div class="bill-row">
+                        <span>Subtotal Dasar</span>
+                        <strong id="billBase">Rp0</strong>
+                    </div>
+                    <div class="bill-row hidden" id="billHandlingRow">
+                        <span>Biaya Penanganan Satuan</span>
+                        <strong id="billHandling">Rp0</strong>
+                    </div>
+                    <div class="bill-row hidden" id="billExpressRow">
+                        <span>Tambahan Express (+50%)</span>
+                        <strong id="billExpress">Rp0</strong>
+                    </div>
+                    <div class="bill-row">
+                        <span>Estimasi Selesai</span>
+                        <strong id="billEstimate">-</strong>
+                    </div>
+                    <div class="bill-total">
+                        <span class="bill-total-label">Total</span>
+                        <span class="bill-total-value" id="billTotal">Rp0</span>
+                    </div>
+                </div>
+
+                <div class="pos-actions">
+                    <button type="submit" class="btn btn-teal btn-lg btn-block">Simpan</button>
+                    <a class="btn btn-block" th:href="@{/orders}">Batal</a>
+                </div>
+            </form>
+        </section>
+    </div>
 </main>
+
+<div th:replace="~{fragments/navbar :: bottomNav}"></div>
 </body>
 </html>
