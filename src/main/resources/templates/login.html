@@ -5,12 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk — Mini Laundry POS</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/pos.js}" defer></script>
 </head>
 <body>
 <div class="login-wrapper">
     <div class="login-card">
-        <h1 class="login-title">Mini Laundry POS</h1>
-        <p class="login-subtitle">Silakan masuk menggunakan akun petugas Anda.</p>
+        <div class="login-brand">
+            <span class="brand-mark">ML</span>
+            <h1 class="login-title">Mini Laundry POS</h1>
+        </div>
+        <p class="login-subtitle">Masuk untuk mulai mencatat transaksi dan memantau antrean.</p>
 
         <div class="alert alert-error" th:if="${loginError}" th:text="${loginError}"></div>
         <div class="alert alert-info" th:if="${infoMessage}" th:text="${infoMessage}"></div>
@@ -19,24 +23,26 @@
             <div class="form-group">
                 <label class="form-label" for="username">Username</label>
                 <input id="username" type="text" class="form-control" th:field="*{username}"
-                       placeholder="Masukkan username" autofocus>
+                       placeholder="Masukkan username" autocomplete="username" autofocus>
                 <div class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="password">Kata Sandi</label>
                 <input id="password" type="password" class="form-control" th:field="*{password}"
-                       placeholder="Masukkan kata sandi">
+                       placeholder="Masukkan kata sandi" autocomplete="current-password">
                 <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px;">Masuk</button>
+            <button type="submit" class="btn btn-teal btn-lg btn-block">Masuk</button>
         </form>
 
         <div class="login-hint">
-            <strong>Akun Demonstrasi:</strong><br>
-            Admin: <code>admin</code> / <code>admin123</code><br>
-            Kasir: <code>kasir</code> / <code>kasir123</code>
+            <strong>Isi Cepat Akun Demo:</strong>
+            <div class="demo-btns">
+                <button type="button" class="btn btn-sm" data-fill-user="admin" data-fill-pass="admin123">Akun Admin</button>
+                <button type="button" class="btn btn-sm" data-fill-user="kasir" data-fill-pass="kasir123">Akun Kasir</button>
+            </div>
         </div>
     </div>
 </div>

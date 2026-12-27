@@ -6,14 +6,14 @@
     <title>Master Layanan — Mini Laundry POS</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
+<body class="has-bottom-nav">
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <main class="container">
     <div class="page-header">
         <div>
             <h1 class="page-title">Master Layanan Laundry</h1>
-            <p class="page-subtitle">Khusus Administrator: kelola daftar paket kiloan dan satuan beserta tarif dasarnya.</p>
+            <p class="page-subtitle">Khusus Administrator: kelola paket kiloan dan satuan beserta tarif dasarnya.</p>
         </div>
     </div>
 
@@ -41,13 +41,13 @@
 
                 <div class="form-group">
                     <label class="form-label" for="basePrice">Harga Dasar (Rp)</label>
-                    <input id="basePrice" type="number" step="500" min="500" class="form-control" th:field="*{basePrice}" placeholder="7000">
+                    <input id="basePrice" type="number" step="500" min="500" inputmode="numeric" class="form-control" th:field="*{basePrice}" placeholder="7000">
                     <div class="field-error" th:if="${#fields.hasErrors('basePrice')}" th:errors="*{basePrice}"></div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="estimatedHours">Estimasi Pengerjaan (Jam)</label>
-                    <input id="estimatedHours" type="number" min="1" class="form-control" th:field="*{estimatedHours}" placeholder="24">
+                    <input id="estimatedHours" type="number" min="1" inputmode="numeric" class="form-control" th:field="*{estimatedHours}" placeholder="24">
                     <div class="field-error" th:if="${#fields.hasErrors('estimatedHours')}" th:errors="*{estimatedHours}"></div>
                 </div>
             </div>
@@ -55,17 +55,51 @@
             <div class="form-group">
                 <label class="form-check">
                     <input type="checkbox" th:field="*{active}">
-                    <span>Layanan Aktif (tersedia untuk transaksi baru)</span>
+                    <span>Layanan Aktif (tersedia di layar Kasir)</span>
                 </label>
             </div>
 
-            <button type="submit" class="btn btn-primary">Tambah Layanan</button>
+            <button type="submit" class="btn btn-teal btn-lg">Tambah Layanan</button>
         </form>
     </section>
 
     <section class="card">
         <h2 class="card-title">Daftar Layanan Terdaftar</h2>
-        <div class="table-wrap">
+
+        <div class="empty-state" th:if="${#lists.isEmpty(services)}">Belum ada data layanan.</div>
+
+        <!-- Mobile Card List (< 768px) -->
+        <div class="data-cards" th:if="${!#lists.isEmpty(services)}">
+            <div class="data-card"
+                 th:each="svc : ${services}"
+                 th:classappend="${svc.category == 'SATUAN'} ? 'satuan' : ''">
+                <div class="data-card-row">
+                    <strong style="font-size: 15px;" th:text="${svc.name}">Layanan</strong>
+                    <span class="badge"
+                          th:classappend="${svc.active} ? 'badge-selesai' : 'badge-express'"
+                          th:text="${svc.active} ? 'AKTIF' : 'NONAKTIF'">AKTIF</span>
+                </div>
+                <div class="data-card-row">
+                    <span class="badge"
+                          th:classappend="${svc.category == 'KILOAN'} ? 'badge-kiloan' : 'badge-satuan'"
+                          th:text="${svc.category}">KILOAN</span>
+                    <strong class="tabular"
+                            th:text="'Rp' + ${#numbers.formatDecimal(svc.basePrice, 1, 'POINT', 0, 'COMMA')} + ' • ' + ${svc.estimatedHours} + ' jam'">Rp7.000</strong>
+                </div>
+                <div class="order-card-actions" style="margin-top: 4px;">
+                    <a class="btn btn-sm btn-block" th:href="@{/services/{id}/edit(id=${svc.id})}">Ubah</a>
+                    <form th:action="@{/services/{id}/toggle(id=${svc.id})}" method="post">
+                        <input type="hidden" name="active" th:value="${!svc.active}">
+                        <button type="submit" class="btn btn-sm btn-block"
+                                th:classappend="${svc.active} ? 'btn-danger' : 'btn-teal'"
+                                th:text="${svc.active} ? 'Nonaktifkan' : 'Aktifkan'">Toggle</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tablet & Desktop Table (>= 768px) -->
+        <div class="service-table-wrap" th:if="${!#lists.isEmpty(services)}">
             <table>
                 <thead>
                 <tr>
@@ -79,19 +113,16 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:if="${#lists.isEmpty(services)}">
-                    <td colspan="7" class="empty-state">Belum ada data layanan.</td>
-                </tr>
                 <tr th:each="svc : ${services}">
-                    <td th:text="${svc.id}">1</td>
+                    <td class="tabular" th:text="${svc.id}">1</td>
                     <td><strong th:text="${svc.name}">Layanan</strong></td>
                     <td>
                         <span class="badge"
                               th:classappend="${svc.category == 'KILOAN'} ? 'badge-kiloan' : 'badge-satuan'"
                               th:text="${svc.category}">KILOAN</span>
                     </td>
-                    <td class="text-right" th:text="'Rp' + ${#numbers.formatDecimal(svc.basePrice, 1, 'POINT', 2, 'COMMA')}">Rp0,00</td>
-                    <td class="text-center" th:text="${svc.estimatedHours} + ' jam'">24 jam</td>
+                    <td class="text-right tabular" th:text="'Rp' + ${#numbers.formatDecimal(svc.basePrice, 1, 'POINT', 0, 'COMMA')}">Rp0</td>
+                    <td class="text-center tabular" th:text="${svc.estimatedHours} + ' jam'">24 jam</td>
                     <td>
                         <span class="badge"
                               th:classappend="${svc.active} ? 'badge-selesai' : 'badge-express'"
@@ -103,7 +134,7 @@
                             <form class="inline-form" th:action="@{/services/{id}/toggle(id=${svc.id})}" method="post">
                                 <input type="hidden" name="active" th:value="${!svc.active}">
                                 <button type="submit" class="btn btn-sm"
-                                        th:classappend="${svc.active} ? 'btn-danger' : 'btn-success'"
+                                        th:classappend="${svc.active} ? 'btn-danger' : 'btn-teal'"
                                         th:text="${svc.active} ? 'Nonaktifkan' : 'Aktifkan'">Toggle</button>
                             </form>
                         </div>
@@ -114,5 +145,7 @@
         </div>
     </section>
 </main>
+
+<div th:replace="~{fragments/navbar :: bottomNav}"></div>
 </body>
 </html>

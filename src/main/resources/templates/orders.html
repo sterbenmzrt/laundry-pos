@@ -5,70 +5,138 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Antrean Pesanan — Mini Laundry POS</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/pos.js}" defer></script>
 </head>
-<body>
+<body class="has-bottom-nav">
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <main class="container">
     <div class="page-header">
         <div>
-            <h1 class="page-title">Dashboard &amp; Antrean Pesanan</h1>
-            <p class="page-subtitle">Pantau status cucian, urutkan antrean dengan Merge Sort manual, cetak nota (.txt), dan ekspor CSV.</p>
+            <h1 class="page-title">Antrean Pesanan</h1>
+            <p class="page-subtitle">Tap kartu status untuk memfilter, cari cepat nama pelanggan, atau urutkan antrean.</p>
         </div>
         <div class="header-actions">
-            <a class="btn btn-primary" th:href="@{/orders/new}">+ Tambah Pesanan Baru</a>
-            <a class="btn" th:href="@{/orders/export-csv(status=${selectedStatus}, sort=${selectedSort})}">Export Rekap (.csv)</a>
+            <a class="btn btn-teal" th:href="@{/orders/new}">+ Kasir Baru</a>
+            <a class="btn" th:href="@{/orders/export-csv(status=${selectedStatus}, sort=${selectedSort})}">Export CSV</a>
         </div>
     </div>
 
     <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
     <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
-    <section class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-label">Total Pesanan</div>
+    <!-- KPI Cards (Clickable Filters) -->
+    <section class="kpi-grid" aria-label="Filter status pesanan">
+        <a class="kpi-card"
+           th:classappend="${selectedStatus == ''} ? 'active' : ''"
+           th:href="@{/orders(sort=${selectedSort})}">
+            <div class="kpi-label">Semua Pesanan</div>
             <div class="kpi-value" th:text="${totalOrders}">0</div>
-        </div>
-        <div class="kpi-card warn">
+        </a>
+        <a class="kpi-card warn"
+           th:classappend="${selectedStatus == 'DITERIMA'} ? 'active' : ''"
+           th:href="@{/orders(status='DITERIMA', sort=${selectedSort})}">
             <div class="kpi-label">Diterima</div>
             <div class="kpi-value" th:text="${statusCounts['DITERIMA']}">0</div>
-        </div>
-        <div class="kpi-card info">
+        </a>
+        <a class="kpi-card info"
+           th:classappend="${selectedStatus == 'DICUCI'} ? 'active' : ''"
+           th:href="@{/orders(status='DICUCI', sort=${selectedSort})}">
             <div class="kpi-label">Dicuci</div>
             <div class="kpi-value" th:text="${statusCounts['DICUCI']}">0</div>
-        </div>
-        <div class="kpi-card success">
+        </a>
+        <a class="kpi-card success"
+           th:classappend="${selectedStatus == 'SELESAI'} ? 'active' : ''"
+           th:href="@{/orders(status='SELESAI', sort=${selectedSort})}">
             <div class="kpi-label">Selesai</div>
             <div class="kpi-value" th:text="${statusCounts['SELESAI']}">0</div>
-        </div>
+        </a>
     </section>
 
     <section class="card">
-        <div class="toolbar">
-            <div class="toolbar-group">
-                <span class="toolbar-label">Filter Status:</span>
-                <a class="btn btn-sm" th:classappend="${selectedStatus == ''} ? 'btn-active' : ''"
-                   th:href="@{/orders(sort=${selectedSort})}">Semua</a>
-                <a class="btn btn-sm" th:classappend="${selectedStatus == 'DITERIMA'} ? 'btn-active' : ''"
-                   th:href="@{/orders(status='DITERIMA', sort=${selectedSort})}">Diterima</a>
-                <a class="btn btn-sm" th:classappend="${selectedStatus == 'DICUCI'} ? 'btn-active' : ''"
-                   th:href="@{/orders(status='DICUCI', sort=${selectedSort})}">Dicuci</a>
-                <a class="btn btn-sm" th:classappend="${selectedStatus == 'SELESAI'} ? 'btn-active' : ''"
-                   th:href="@{/orders(status='SELESAI', sort=${selectedSort})}">Selesai</a>
+        <div class="orders-toolbar">
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="M20 20l-3.5-3.5"/>
+                </svg>
+                <input id="orderSearch" type="search" class="search-input"
+                       placeholder="Cari kode pesanan atau nama pelanggan..." autocomplete="off">
             </div>
 
-            <div class="toolbar-group">
-                <span class="toolbar-label">Urutkan Antrean (Manual Array Sort):</span>
-                <a class="btn btn-sm" th:classappend="${selectedSort == ''} ? 'btn-active' : ''"
-                   th:href="@{/orders(status=${selectedStatus})}">Terbaru</a>
-                <a class="btn btn-sm" th:classappend="${selectedSort == 'estimate'} ? 'btn-active' : ''"
-                   th:href="@{/orders(status=${selectedStatus}, sort='estimate')}">Estimasi Selesai</a>
-                <a class="btn btn-sm" th:classappend="${selectedSort == 'price'} ? 'btn-active' : ''"
-                   th:href="@{/orders(status=${selectedStatus}, sort='price')}">Total Biaya</a>
+            <div class="segmented-group">
+                <span class="toolbar-label">Urutkan (Merge Sort):</span>
+                <div class="segmented" role="group" aria-label="Urutkan antrean">
+                    <a th:classappend="${selectedSort == ''} ? 'active' : ''"
+                       th:href="@{/orders(status=${selectedStatus})}">Terbaru</a>
+                    <a th:classappend="${selectedSort == 'estimate'} ? 'active' : ''"
+                       th:href="@{/orders(status=${selectedStatus}, sort='estimate')}">Estimasi</a>
+                    <a th:classappend="${selectedSort == 'price'} ? 'active' : ''"
+                       th:href="@{/orders(status=${selectedStatus}, sort='price')}">Biaya</a>
+                </div>
             </div>
         </div>
 
-        <div class="table-wrap">
+        <div class="empty-state" th:if="${#lists.isEmpty(orders)}">
+            Belum ada pesanan pada filter yang dipilih.
+        </div>
+
+        <!-- Mobile & Tablet Portrait Card View (< 900px) -->
+        <div class="order-cards" th:if="${!#lists.isEmpty(orders)}">
+            <article class="order-card"
+                     th:each="order : ${orders}"
+                     th:classappend="${order.status == 'DITERIMA'} ? 'status-diterima' : (${order.status == 'DICUCI'} ? 'status-dicuci' : 'status-selesai')"
+                     th:attr="data-search=${order.orderCode + ' ' + order.customerName + ' ' + order.serviceName}">
+                <div class="order-card-top">
+                    <span class="order-code" th:text="${order.orderCode}">LDR-0001</span>
+                    <div class="badge-row">
+                        <span class="badge"
+                              th:classappend="${order.express} ? 'badge-express' : 'badge-reguler'"
+                              th:text="${order.express} ? 'EXPRESS' : 'REGULER'">REGULER</span>
+                        <span class="badge"
+                              th:classappend="${order.status == 'DITERIMA'} ? 'badge-diterima' : (${order.status == 'DICUCI'} ? 'badge-dicuci' : 'badge-selesai')"
+                              th:text="${order.status}">DITERIMA</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="order-customer" th:text="${order.customerName}">Pelanggan</div>
+                    <div class="order-meta">
+                        <span th:text="${order.serviceName}">Layanan</span>
+                        <span th:text="${#numbers.formatDecimal(order.quantity, 1, 2)} + (${order.serviceCategory == 'KILOAN'} ? ' kg' : ' pcs')">1.00 kg</span>
+                        <span th:text="'Kasir: ' + ${order.cashierName}">Kasir</span>
+                    </div>
+                </div>
+
+                <div class="order-card-bottom">
+                    <div class="order-price"
+                         th:text="'Rp' + ${#numbers.formatDecimal(order.totalPrice, 1, 'POINT', 0, 'COMMA')}">Rp0</div>
+                    <div class="order-estimate">
+                        <div>Estimasi Selesai</div>
+                        <strong th:text="${order.estimatedDoneAt != null} ? ${#temporals.format(order.estimatedDoneAt, 'dd-MM-yyyy HH:mm')} : '-'">-</strong>
+                    </div>
+                </div>
+
+                <div class="order-card-actions">
+                    <form th:if="${order.nextStatus != null}"
+                          th:action="@{/orders/{id}/status(id=${order.id})}" method="post">
+                        <input type="hidden" name="status" th:value="${order.nextStatus}">
+                        <input type="hidden" name="currentStatus" th:value="${selectedStatus}">
+                        <input type="hidden" name="sort" th:value="${selectedSort}">
+                        <button type="submit"
+                                class="btn btn-block"
+                                th:classappend="${order.nextStatus == 'DICUCI'} ? 'btn-yale' : 'btn-teal'"
+                                th:text="${order.nextStatus == 'DICUCI'} ? 'Proses Cuci' : 'Tandai Selesai'">Lanjut</button>
+                    </form>
+                    <a class="btn btn-block"
+                       th:classappend="${order.nextStatus == null} ? 'full' : ''"
+                       th:href="@{/orders/{id}/receipt(id=${order.id})}">Nota (.txt)</a>
+                </div>
+            </article>
+        </div>
+
+        <!-- Tablet Landscape & Desktop Table View (>= 900px) -->
+        <div class="order-table-wrap" th:if="${!#lists.isEmpty(orders)}">
             <table>
                 <thead>
                 <tr>
@@ -84,14 +152,12 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:if="${#lists.isEmpty(orders)}">
-                    <td colspan="9" class="empty-state">Belum ada pesanan pada filter yang dipilih.</td>
-                </tr>
-                <tr th:each="order : ${orders}">
-                    <td><strong th:text="${order.orderCode}">LDR-0001</strong></td>
+                <tr th:each="order : ${orders}"
+                    th:attr="data-search=${order.orderCode + ' ' + order.customerName + ' ' + order.serviceName}">
+                    <td><strong class="tabular" th:text="${order.orderCode}">LDR-0001</strong></td>
                     <td>
-                        <div th:text="${order.customerName}">Pelanggan</div>
-                        <small style="color:#64748b;" th:text="'Kasir: ' + ${order.cashierName}">Kasir</small>
+                        <div style="font-weight: 600;" th:text="${order.customerName}">Pelanggan</div>
+                        <small style="color:#595959;" th:text="'Kasir: ' + ${order.cashierName}">Kasir</small>
                     </td>
                     <td>
                         <div th:text="${order.serviceName}">Layanan</div>
@@ -99,14 +165,15 @@
                               th:classappend="${order.serviceCategory == 'KILOAN'} ? 'badge-kiloan' : 'badge-satuan'"
                               th:text="${order.serviceCategory}">KILOAN</span>
                     </td>
-                    <td th:text="${#numbers.formatDecimal(order.quantity, 1, 2)} + (${order.serviceCategory == 'KILOAN'} ? ' kg' : ' pcs')">1.00 kg</td>
+                    <td class="tabular" th:text="${#numbers.formatDecimal(order.quantity, 1, 2)} + (${order.serviceCategory == 'KILOAN'} ? ' kg' : ' pcs')">1.00 kg</td>
                     <td>
                         <span class="badge"
                               th:classappend="${order.express} ? 'badge-express' : 'badge-reguler'"
                               th:text="${order.express} ? 'EXPRESS' : 'REGULER'">REGULER</span>
                     </td>
-                    <td class="text-right" th:text="'Rp' + ${#numbers.formatDecimal(order.totalPrice, 1, 'POINT', 2, 'COMMA')}">Rp0,00</td>
-                    <td th:text="${order.estimatedDoneAt != null} ? ${#temporals.format(order.estimatedDoneAt, 'dd-MM-yyyy HH:mm')} : '-'">-</td>
+                    <td class="text-right tabular" style="font-weight: 700; color: #2E5659;"
+                        th:text="'Rp' + ${#numbers.formatDecimal(order.totalPrice, 1, 'POINT', 0, 'COMMA')}">Rp0</td>
+                    <td class="tabular" th:text="${order.estimatedDoneAt != null} ? ${#temporals.format(order.estimatedDoneAt, 'dd-MM-yyyy HH:mm')} : '-'">-</td>
                     <td>
                         <span class="badge"
                               th:classappend="${order.status == 'DITERIMA'} ? 'badge-diterima' : (${order.status == 'DICUCI'} ? 'badge-dicuci' : 'badge-selesai')"
@@ -119,10 +186,11 @@
                                 <input type="hidden" name="status" th:value="${order.nextStatus}">
                                 <input type="hidden" name="currentStatus" th:value="${selectedStatus}">
                                 <input type="hidden" name="sort" th:value="${selectedSort}">
-                                <button type="submit" class="btn btn-sm btn-success"
+                                <button type="submit" class="btn btn-sm"
+                                        th:classappend="${order.nextStatus == 'DICUCI'} ? 'btn-yale' : 'btn-teal'"
                                         th:text="${order.nextStatus == 'DICUCI'} ? 'Proses Cuci' : 'Tandai Selesai'">Lanjut</button>
                             </form>
-                            <a class="btn btn-sm" th:href="@{/orders/{id}/receipt(id=${order.id})}">Cetak / Lihat Nota (.txt)</a>
+                            <a class="btn btn-sm" th:href="@{/orders/{id}/receipt(id=${order.id})}">Nota (.txt)</a>
                         </div>
                     </td>
                 </tr>
@@ -133,5 +201,7 @@
 
     <footer class="footer">Mini Laundry POS &mdash; Aplikasi Sertifikasi BNSP Junior/Programmer</footer>
 </main>
+
+<div th:replace="~{fragments/navbar :: bottomNav}"></div>
 </body>
 </html>

@@ -6,7 +6,7 @@
     <title>Ubah Layanan — Mini Laundry POS</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
+<body class="has-bottom-nav">
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <main class="container">
@@ -16,7 +16,7 @@
             <p class="page-subtitle">Perbarui informasi paket layanan, tarif dasar, atau estimasi jam pengerjaan.</p>
         </div>
         <div class="header-actions">
-            <a class="btn" th:href="@{/services}">Kembali ke Master Layanan</a>
+            <a class="btn" th:href="@{/services}">Kembali ke Layanan</a>
         </div>
     </div>
 
@@ -39,13 +39,13 @@
 
             <div class="form-group">
                 <label class="form-label" for="basePrice">Harga Dasar (Rp)</label>
-                <input id="basePrice" type="number" step="500" min="500" class="form-control" th:field="*{basePrice}">
+                <input id="basePrice" type="number" step="500" min="500" inputmode="numeric" class="form-control" th:field="*{basePrice}">
                 <div class="field-error" th:if="${#fields.hasErrors('basePrice')}" th:errors="*{basePrice}"></div>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="estimatedHours">Estimasi Pengerjaan (Jam)</label>
-                <input id="estimatedHours" type="number" min="1" class="form-control" th:field="*{estimatedHours}">
+                <input id="estimatedHours" type="number" min="1" inputmode="numeric" class="form-control" th:field="*{estimatedHours}">
                 <div class="field-error" th:if="${#fields.hasErrors('estimatedHours')}" th:errors="*{estimatedHours}"></div>
             </div>
 
@@ -57,11 +57,13 @@
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-                <a class="btn" th:href="@{/services}">Batal</a>
+                <button type="submit" class="btn btn-teal btn-lg">Simpan</button>
+                <a class="btn btn-lg" th:href="@{/services}">Batal</a>
             </div>
         </form>
     </section>
 </main>
+
+<div th:replace="~{fragments/navbar :: bottomNav}"></div>
 </body>
 </html>
