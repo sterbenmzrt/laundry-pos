@@ -1,0 +1,22 @@
+# Maven build output
+target/
+
+# IDE metadata
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Generated local storage outputs
+storage/receipts/*.txt
+storage/reports/*.csv
+!storage/receipts/.gitkeep
+!storage/reports/.gitkeep
+
+# Logs and OS files
+*.log
+logs/
+.DS_Store
+Thumbs.db
