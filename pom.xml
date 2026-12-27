@@ -86,6 +86,7 @@
                     <detectLinks>false</detectLinks>
                     <windowtitle>Mini Laundry POS 1.0.0 API</windowtitle>
                     <doctitle>Dokumentasi API Mini Laundry POS (BNSP)</doctitle>
+                    <outputDirectory>${project.build.directory}/site</outputDirectory>
                 </configuration>
             </plugin>
         </plugins>
