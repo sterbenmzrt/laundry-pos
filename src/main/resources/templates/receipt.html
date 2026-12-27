@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nota Pesanan — Mini Laundry POS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container">
+    <div class="page-header no-print">
+        <div>
+            <h1 class="page-title" th:text="'Nota Pesanan ' + ${order.orderCode}">Nota Pesanan</h1>
+            <p class="page-subtitle" th:text="'Dibaca dari berkas lokal: ./storage/receipts/' + ${receiptFileName}">Lokasi berkas nota</p>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="btn btn-primary" onclick="window.print()">Cetak Nota</button>
+            <a class="btn" th:href="@{/orders}">Kembali ke Antrean</a>
+        </div>
+    </div>
+
+    <section class="card" style="max-width: 600px;">
+        <h2 class="card-title no-print">Isi Berkas Nota (.txt)</h2>
+        <pre class="receipt-box" th:text="${receiptContent}">Memuat nota...</pre>
+    </section>
+</main>
+</body>
+</html>

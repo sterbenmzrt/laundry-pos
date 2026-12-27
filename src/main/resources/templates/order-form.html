@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesanan Baru — Mini Laundry POS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Buat Pesanan Baru</h1>
+            <p class="page-subtitle">Total biaya dan estimasi selesai dihitung otomatis oleh model OOP sesuai kategori layanan.</p>
+        </div>
+        <div class="header-actions">
+            <a class="btn" th:href="@{/orders}">Kembali ke Antrean</a>
+        </div>
+    </div>
+
+    <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <section class="card" style="max-width: 680px;">
+        <h2 class="card-title">Formulir Transaksi</h2>
+
+        <form th:action="@{/orders/new}" th:object="${orderForm}" method="post">
+            <div class="form-group">
+                <label class="form-label" for="customerName">Nama Pelanggan</label>
+                <input id="customerName" type="text" class="form-control" th:field="*{customerName}"
+                       placeholder="Contoh: Budi Santoso">
+                <div class="field-error" th:if="${#fields.hasErrors('customerName')}" th:errors="*{customerName}"></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="serviceId">Pilih Layanan</label>
+                <select id="serviceId" class="form-control" th:field="*{serviceId}">
+                    <option value="">-- Pilih Layanan Laundry --</option>
+                    <option th:each="svc : ${services}"
+                            th:value="${svc.id}"
+                            th:text="${svc.name} + ' [' + ${svc.category} + '] - Rp' + ${#numbers.formatDecimal(svc.basePrice, 1, 'POINT', 0, 'COMMA')} + ' / ' + (${svc.category == 'KILOAN'} ? 'kg' : 'pcs') + ' (' + ${svc.estimatedHours} + ' jam)'">
+                    </option>
+                </select>
+                <div class="field-error" th:if="${#fields.hasErrors('serviceId')}" th:errors="*{serviceId}"></div>
+                <div class="form-help">
+                    Layanan KILOAN: minimal tagihan 1,0 kg. Layanan SATUAN: wajib bilangan bulat + biaya penanganan Rp2.000/item.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="quantity">Kuantitas (kg / pcs)</label>
+                <input id="quantity" type="number" step="0.1" min="0.1" class="form-control" th:field="*{quantity}"
+                       placeholder="Contoh: 2.5 atau 1">
+                <div class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-check">
+                    <input type="checkbox" th:field="*{express}">
+                    <span>Gunakan Layanan Express (+50% biaya, estimasi waktu dipangkas setengah)</span>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Simpan Pesanan</button>
+                <a class="btn" th:href="@{/orders}">Batal</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

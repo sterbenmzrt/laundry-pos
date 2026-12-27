@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terjadi Kesalahan — Mini Laundry POS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="login-wrapper">
+    <div class="login-card" style="max-width: 480px;">
+        <h1 class="login-title" th:text="${statusCode != null ? 'Error ' + statusCode : 'Terjadi Kesalahan'}">Error</h1>
+        <p class="login-subtitle" th:text="${errorTitle != null ? errorTitle : 'Permintaan Tidak Dapat Diproses'}">Permintaan Tidak Dapat Diproses</p>
+
+        <div class="alert alert-error"
+             th:text="${errorMessage != null ? errorMessage : 'Terjadi kesalahan saat memproses permintaan Anda. Silakan kembali ke halaman utama.'}">
+            Terjadi kesalahan.
+        </div>
+
+        <div class="form-actions">
+            <a class="btn btn-primary" th:href="@{/orders}">Kembali ke Antrean</a>
+            <a class="btn" th:href="@{/login}">Halaman Masuk</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
