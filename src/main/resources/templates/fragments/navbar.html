@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <body>
-<header class="navbar" th:fragment="navbar">
+<header class="navbar no-print" th:fragment="navbar">
     <div class="navbar-inner">
-        <a class="brand" th:href="@{/orders}">Mini Laundry POS</a>
+        <a class="brand" th:href="@{/orders}">
+            <span class="brand-mark">ML</span>
+            <span>Mini Laundry POS</span>
+        </a>
 
         <nav class="nav-links">
             <a th:href="@{/orders}" th:classappend="${activePage == 'orders'} ? 'active' : ''">Antrean Pesanan</a>
-            <a th:href="@{/orders/new}" th:classappend="${activePage == 'new-order'} ? 'active' : ''">Pesanan Baru</a>
+            <a class="nav-cta" th:href="@{/orders/new}" th:classappend="${activePage == 'new-order'} ? 'active' : ''">+ Kasir Baru</a>
             <a th:if="${currentUser != null and currentUser.admin}"
                th:href="@{/services}"
                th:classappend="${activePage == 'services'} ? 'active' : ''">Master Layanan</a>
@@ -17,7 +20,7 @@
         </nav>
 
         <div class="nav-user" th:if="${currentUser != null}">
-            <span th:text="${currentUser.fullName}">Pengguna</span>
+            <span class="nav-username" th:text="${currentUser.fullName}">Pengguna</span>
             <span class="role-chip" th:text="${currentUser.role}">ROLE</span>
             <form class="inline-form" th:action="@{/logout}" method="post">
                 <button type="submit" class="btn btn-outline-light">Keluar</button>
@@ -25,5 +28,45 @@
         </div>
     </div>
 </header>
+
+<nav class="bottom-nav no-print" th:fragment="bottomNav" th:if="${currentUser != null}">
+    <a class="bottom-nav-item" th:href="@{/orders}" th:classappend="${activePage == 'orders'} ? 'active' : ''">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
+        </svg>
+        <span>Antrean</span>
+    </a>
+
+    <a class="bottom-nav-item cta-item" th:href="@{/orders/new}" th:classappend="${activePage == 'new-order'} ? 'active' : ''">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v8M8 12h8"/>
+        </svg>
+        <span>Kasir</span>
+    </a>
+
+    <a class="bottom-nav-item"
+       th:if="${currentUser.admin}"
+       th:href="@{/services}"
+       th:classappend="${activePage == 'services'} ? 'active' : ''">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="7" height="7" rx="1"/>
+            <rect x="13" y="4" width="7" height="7" rx="1"/>
+            <rect x="4" y="13" width="7" height="7" rx="1"/>
+            <rect x="13" y="13" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Layanan</span>
+    </a>
+
+    <a class="bottom-nav-item"
+       th:if="${currentUser.admin}"
+       th:href="@{/reports}"
+       th:classappend="${activePage == 'reports'} ? 'active' : ''">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/>
+        </svg>
+        <span>Rekap</span>
+    </a>
+</nav>
 </body>
 </html>

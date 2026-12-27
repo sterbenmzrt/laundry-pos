@@ -118,7 +118,7 @@ public class DashboardController {
      * @param session            sesi HTTP pengguna aktif
      * @param model              model tampilan jika validasi gagal
      * @param redirectAttributes pesan kilat konfirmasi
-     * @return pengalihan ke {@code /orders} atau kembali ke {@code order-form}
+     * @return pengalihan ke halaman nota {@code /orders/{id}/receipt} atau kembali ke {@code order-form}
      */
     @PostMapping("/orders/new")
     public String createOrder(@Valid @ModelAttribute("orderForm") CreateOrderForm orderForm,
@@ -143,8 +143,8 @@ public class DashboardController {
                     currentUser.getId()
             );
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Pesanan " + created.getOrderCode() + " berhasil dibuat.");
-            return "redirect:/orders";
+                    "Pesanan " + created.getOrderCode() + " berhasil disimpan.");
+            return "redirect:/orders/" + created.getId() + "/receipt";
         } catch (IllegalArgumentException | InvalidOrderStateException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
             model.addAttribute("services", catalogService.getActiveServices());
