@@ -1,69 +1,75 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ubah Layanan — Mini Laundry POS</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <th:block th:replace="~{fragments/layout :: headAssets}"></th:block>
+    <title>Ubah Layanan — Laundry POS</title>
 </head>
-<body class="has-bottom-nav">
-<div th:replace="~{fragments/navbar :: navbar}"></div>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div th:replace="~{fragments/layout :: mobileTopbar}"></div>
 
-<main class="container">
-    <div class="page-header">
-        <div>
-            <h1 class="page-title">Ubah Data Layanan</h1>
-            <p class="page-subtitle">Perbarui informasi paket layanan, tarif dasar, atau estimasi jam pengerjaan.</p>
+    <main class="app-main">
+        <div class="page-container">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Ubah Layanan</h1>
+                </div>
+                <div class="page-actions">
+                    <a class="btn btn-secondary" th:href="@{/services}">Kembali ke Layanan</a>
+                </div>
+            </header>
+
+            <section class="card card-pad form-card">
+                <form th:action="@{/services/{id}/edit(id=${serviceId})}" th:object="${serviceForm}" method="post">
+                    <div class="form-group">
+                        <label class="form-label" for="name">Nama Layanan</label>
+                        <input id="name" type="text" class="form-control" th:field="*{name}">
+                        <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="category">Kategori</label>
+                        <select id="category" class="form-control" th:field="*{category}">
+                            <option value="KILOAN">KILOAN</option>
+                            <option value="SATUAN">SATUAN</option>
+                        </select>
+                        <div class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label" for="basePrice">Harga Dasar (Rp)</label>
+                            <input id="basePrice" type="number" step="500" min="500" inputmode="numeric"
+                                   class="form-control tabular" th:field="*{basePrice}">
+                            <div class="field-error" th:if="${#fields.hasErrors('basePrice')}" th:errors="*{basePrice}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="estimatedHours">Estimasi Pengerjaan (Jam)</label>
+                            <input id="estimatedHours" type="number" min="1" inputmode="numeric"
+                                   class="form-control tabular" th:field="*{estimatedHours}">
+                            <div class="field-error" th:if="${#fields.hasErrors('estimatedHours')}" th:errors="*{estimatedHours}"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-card" for="active">
+                            <input type="checkbox" id="active" th:field="*{active}">
+                            <span class="checkbox-title">Layanan Aktif</span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg">Simpan Perubahan</button>
+                        <a class="btn btn-secondary btn-lg" th:href="@{/services}">Batal</a>
+                    </div>
+                </form>
+            </section>
         </div>
-        <div class="header-actions">
-            <a class="btn" th:href="@{/services}">Kembali ke Layanan</a>
-        </div>
-    </div>
+    </main>
 
-    <section class="card" style="max-width: 680px;">
-        <form th:action="@{/services/{id}/edit(id=${serviceId})}" th:object="${serviceForm}" method="post">
-            <div class="form-group">
-                <label class="form-label" for="name">Nama Layanan</label>
-                <input id="name" type="text" class="form-control" th:field="*{name}">
-                <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="category">Kategori</label>
-                <select id="category" class="form-control" th:field="*{category}">
-                    <option value="KILOAN">KILOAN</option>
-                    <option value="SATUAN">SATUAN</option>
-                </select>
-                <div class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="basePrice">Harga Dasar (Rp)</label>
-                <input id="basePrice" type="number" step="500" min="500" inputmode="numeric" class="form-control" th:field="*{basePrice}">
-                <div class="field-error" th:if="${#fields.hasErrors('basePrice')}" th:errors="*{basePrice}"></div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="estimatedHours">Estimasi Pengerjaan (Jam)</label>
-                <input id="estimatedHours" type="number" min="1" inputmode="numeric" class="form-control" th:field="*{estimatedHours}">
-                <div class="field-error" th:if="${#fields.hasErrors('estimatedHours')}" th:errors="*{estimatedHours}"></div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-check">
-                    <input type="checkbox" th:field="*{active}">
-                    <span>Layanan Aktif</span>
-                </label>
-            </div>
-
-            <div class="form-actions">
-                <button type="submit" class="btn btn-teal btn-lg">Simpan</button>
-                <a class="btn btn-lg" th:href="@{/services}">Batal</a>
-            </div>
-        </form>
-    </section>
-</main>
-
-<div th:replace="~{fragments/navbar :: bottomNav}"></div>
+    <div th:replace="~{fragments/layout :: bottomNav}"></div>
+</div>
 </body>
 </html>

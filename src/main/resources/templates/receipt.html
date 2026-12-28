@@ -1,37 +1,52 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nota Pesanan — Mini Laundry POS</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <th:block th:replace="~{fragments/layout :: headAssets}"></th:block>
+    <title>Nota Order — Laundry POS</title>
 </head>
-<body class="has-bottom-nav">
-<div th:replace="~{fragments/navbar :: navbar}"></div>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+    <div th:replace="~{fragments/layout :: mobileTopbar}"></div>
 
-<main class="container">
-    <div class="receipt-wrapper">
-        <div class="alert alert-success no-print" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <main class="app-main">
+        <div class="page-container">
+            <header class="page-header no-print">
+                <div>
+                    <h1 class="page-title" th:text="'Nota ' + ${order.orderCode}">Nota Order</h1>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-lg" onclick="window.print()">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 9V3h12v6"/>
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                            <rect x="6" y="14" width="12" height="7"/>
+                        </svg>
+                        <span>Cetak Nota</span>
+                    </button>
+                    <a class="btn btn-secondary btn-lg" th:href="@{/orders}">Kembali</a>
+                </div>
+            </header>
 
-        <div class="page-header no-print">
-            <div>
-                <h1 class="page-title" th:text="'Nota ' + ${order.orderCode}">Nota Pesanan</h1>
-                <p class="page-subtitle" th:text="'Berkas lokal: ./storage/receipts/' + ${receiptFileName}">Lokasi berkas nota</p>
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="receipt-shell">
+                <section class="receipt-paper" aria-label="Pratinjau nota thermal">
+                    <pre class="receipt-pre" th:text="${receiptContent}">Memuat nota...</pre>
+                </section>
+
+                <div class="receipt-actions no-print">
+                    <button type="button" class="btn btn-primary btn-lg btn-block" onclick="window.print()">Cetak Nota</button>
+                    <div class="receipt-actions-row">
+                        <a class="btn btn-secondary btn-lg" th:href="@{/orders/new}">+ Order Baru</a>
+                        <a class="btn btn-secondary btn-lg" th:href="@{/orders}">Kembali</a>
+                    </div>
+                </div>
             </div>
         </div>
+    </main>
 
-        <section class="receipt-card">
-            <pre class="receipt-box" th:text="${receiptContent}">Memuat nota...</pre>
-
-            <div class="receipt-actions no-print">
-                <button type="button" class="btn btn-yale btn-lg full" onclick="window.print()">Cetak Nota</button>
-                <a class="btn btn-teal" th:href="@{/orders/new}">+ Pesanan Baru</a>
-                <a class="btn" th:href="@{/orders}">Ke Antrean</a>
-            </div>
-        </section>
-    </div>
-</main>
-
-<div th:replace="~{fragments/navbar :: bottomNav}"></div>
+    <div th:replace="~{fragments/layout :: bottomNav}"></div>
+</div>
 </body>
 </html>

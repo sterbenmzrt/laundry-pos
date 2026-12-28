@@ -1,27 +1,36 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terjadi Kesalahan — Mini Laundry POS</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <th:block th:replace="~{fragments/layout :: headAssets}"></th:block>
+    <title>Terjadi Kesalahan — Laundry POS</title>
 </head>
 <body>
-<div class="login-wrapper">
-    <div class="login-card" style="max-width: 480px;">
-        <h1 class="login-title" th:text="${statusCode != null ? 'Error ' + statusCode : 'Terjadi Kesalahan'}">Error</h1>
-        <p class="login-subtitle" th:text="${errorTitle != null ? errorTitle : 'Permintaan Tidak Dapat Diproses'}">Permintaan Tidak Dapat Diproses</p>
-
-        <div class="alert alert-error"
-             th:text="${errorMessage != null ? errorMessage : 'Terjadi kesalahan saat memproses permintaan Anda. Silakan kembali ke halaman utama.'}">
-            Terjadi kesalahan.
+<main class="center-screen">
+    <div class="error-card">
+        <div class="error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 8v5M12 16h.01"/>
+            </svg>
         </div>
 
-        <div class="form-actions">
-            <a class="btn btn-teal btn-lg" th:href="@{/orders}">Kembali ke Antrean</a>
-            <a class="btn btn-lg" th:href="@{/login}">Halaman Masuk</a>
+        <span class="badge badge-express"
+              th:if="${statusCode != null}"
+              th:text="'Error ' + ${statusCode}">Error</span>
+
+        <h1 class="error-title"
+            th:text="${errorTitle != null ? errorTitle : 'Permintaan Tidak Dapat Diproses'}">Permintaan Tidak Dapat Diproses</h1>
+
+        <p class="error-message"
+           th:text="${errorMessage != null ? errorMessage : 'Terjadi kesalahan saat memproses permintaan Anda. Silakan kembali ke dashboard.'}">
+            Terjadi kesalahan saat memproses permintaan Anda.
+        </p>
+
+        <div class="error-actions">
+            <a class="btn btn-primary btn-lg" th:href="@{/orders}">Kembali ke Dashboard</a>
+            <a class="btn btn-secondary btn-lg" th:href="@{/login}">Halaman Masuk</a>
         </div>
     </div>
-</div>
+</main>
 </body>
 </html>

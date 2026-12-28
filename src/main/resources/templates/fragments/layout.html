@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="headAssets">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/design-system.css}">
+    <script th:src="@{/js/pos.js}" defer></script>
+</head>
+<body>
+
+<!-- Mobile Top App Bar (< 768px only) -->
+<header class="mobile-topbar no-print" th:fragment="mobileTopbar">
+    <a class="mobile-brand" th:href="@{/orders}">
+        <span class="brand-mark brand-mark-sm" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <rect x="4" y="3" width="16" height="18" rx="2"/>
+                <circle cx="12" cy="13" r="4"/>
+                <path d="M8 7h2"/>
+            </svg>
+        </span>
+        <span>Laundry POS</span>
+    </a>
+
+    <div class="mobile-user" th:if="${currentUser != null}">
+        <span class="mobile-username" th:text="${currentUser.fullName}">Pengguna</span>
+        <span class="badge badge-role" th:text="${currentUser.role}">ROLE</span>
+    </div>
+</header>
+
+<!-- Adaptive Left Sidebar (Desktop 240px / Tablet 76px Icon Rail) -->
+<aside class="sidebar no-print" aria-label="Navigasi Utama" th:fragment="sidebar">
+    <a class="sidebar-brand" th:href="@{/orders}">
+        <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <rect x="4" y="3" width="16" height="18" rx="2"/>
+                <circle cx="12" cy="13" r="4"/>
+                <path d="M8 7h2"/>
+            </svg>
+        </span>
+        <span class="brand-text">
+            <span class="brand-title">Laundry POS</span>
+        </span>
+    </a>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Operasional</div>
+
+        <a class="nav-item"
+           th:href="@{/orders/new}"
+           th:classappend="${activePage == 'new-order'} ? 'active' : ''"
+           title="Buat Order">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                <path d="M12 8v8M8 12h8"/>
+            </svg>
+            <span class="nav-label-full">Buat Order</span>
+            <span class="nav-label-short">+ Order</span>
+        </a>
+
+        <a class="nav-item"
+           th:href="@{/orders}"
+           th:classappend="${activePage == 'orders'} ? 'active' : ''"
+           title="Antrean Order">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
+            </svg>
+            <span class="nav-label-full">Antrean Order</span>
+            <span class="nav-label-short">Antrean</span>
+        </a>
+
+        <th:block th:if="${currentUser != null and currentUser.admin}">
+            <div class="nav-section-label">Administrasi</div>
+
+            <a class="nav-item"
+               th:href="@{/services}"
+               th:classappend="${activePage == 'services'} ? 'active' : ''"
+               title="Master Layanan">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="4" width="7" height="7" rx="1"/>
+                    <rect x="13" y="4" width="7" height="7" rx="1"/>
+                    <rect x="4" y="13" width="7" height="7" rx="1"/>
+                    <rect x="13" y="13" width="7" height="7" rx="1"/>
+                </svg>
+                <span class="nav-label-full">Master Layanan</span>
+                <span class="nav-label-short">Layanan</span>
+            </a>
+
+            <a class="nav-item"
+               th:href="@{/reports}"
+               th:classappend="${activePage == 'reports'} ? 'active' : ''"
+               title="Rekap Pendapatan">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/>
+                </svg>
+                <span class="nav-label-full">Rekap Pendapatan</span>
+                <span class="nav-label-short">Rekap</span>
+            </a>
+        </th:block>
+    </nav>
+
+    <div class="sidebar-footer" th:if="${currentUser != null}">
+        <div class="user-meta">
+            <span class="user-name" th:text="${currentUser.fullName}">Pengguna</span>
+            <span class="badge badge-role" th:text="${currentUser.role}">ROLE</span>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="logout-btn" title="Keluar">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <path d="M16 17l5-5-5-5M21 12H9"/>
+                </svg>
+                <span>Keluar</span>
+            </button>
+        </form>
+    </div>
+</aside>
+
+<!-- Mobile Thumb-Zone Bottom Navigation Bar (< 768px only) -->
+<nav class="bottom-nav no-print" aria-label="Navigasi Bawah" th:fragment="bottomNav" th:if="${currentUser != null}">
+    <a class="bottom-nav-item"
+       th:href="@{/orders/new}"
+       th:classappend="${activePage == 'new-order'} ? 'active' : ''">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2"/>
+            <path d="M12 8v8M8 12h8"/>
+        </svg>
+        <span>+ Order</span>
+    </a>
+
+    <a class="bottom-nav-item"
+       th:href="@{/orders}"
+       th:classappend="${activePage == 'orders'} ? 'active' : ''">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
+        </svg>
+        <span>Antrean</span>
+    </a>
+
+    <a class="bottom-nav-item"
+       th:if="${currentUser.admin}"
+       th:href="@{/services}"
+       th:classappend="${activePage == 'services'} ? 'active' : ''">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="7" height="7" rx="1"/>
+            <rect x="13" y="4" width="7" height="7" rx="1"/>
+            <rect x="4" y="13" width="7" height="7" rx="1"/>
+            <rect x="13" y="13" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Layanan</span>
+    </a>
+
+    <a class="bottom-nav-item"
+       th:if="${currentUser.admin}"
+       th:href="@{/reports}"
+       th:classappend="${activePage == 'reports'} ? 'active' : ''">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/>
+        </svg>
+        <span>Rekap</span>
+    </a>
+
+    <form class="bottom-nav-form" th:action="@{/logout}" method="post">
+        <button type="submit" class="bottom-nav-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <path d="M16 17l5-5-5-5M21 12H9"/>
+            </svg>
+            <span>Keluar</span>
+        </button>
+    </form>
+</nav>
+
+<!-- Standardized Flash Alert Banners -->
+<div th:fragment="alerts">
+    <div class="alert alert-success no-print" th:if="${successMessage}" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M8.5 12.5l2.5 2.5 4.5-5"/>
+        </svg>
+        <span th:text="${successMessage}">Berhasil</span>
+    </div>
+    <div class="alert alert-error no-print" th:if="${errorMessage}" role="alert">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v5M12 16h.01"/>
+        </svg>
+        <span th:text="${errorMessage}">Terjadi kesalahan</span>
+    </div>
+    <div class="alert alert-info no-print" th:if="${infoMessage}" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11v5M12 8h.01"/>
+        </svg>
+        <span th:text="${infoMessage}">Informasi</span>
+    </div>
+</div>
+
+</body>
+</html>
